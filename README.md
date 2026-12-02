@@ -1,12 +1,6 @@
 # Process Monitoring and Management Dashboard
 
 **Course:** Operating Systems (`PCC-CS502` / `PCC-CS592`, MAKAUT 5th Semester)  
-**Group 4 (`3D+IT`):**
-* Supratim Maiti (`27600125162`) — Dashboard UI
-* Bapinmoy Ghosh (`27600125163`) — Live Charts, Anomaly Badges & Stress Script
-* Rochit Mukherjee (`27600125164`) — Project Report
-* Animesh Mondal (`27600125165`) — Backend API, OS Telemetry Hooks, Auth & Safe Kill Logic
-* Ritika Samanta (`27600125166`) — Presentation Slides, Viva Q&A & End-to-End Testing
 
 ---
 
