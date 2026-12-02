@@ -1,9 +1,5 @@
 # Process Monitoring and Management Dashboard
 
-**Course:** Operating Systems (`PCC-CS502` / `PCC-CS592`, MAKAUT 5th Semester)  
-
----
-
 ## Problem Statement
 
 A laboratory computer becomes slow because several applications consume excessive resources or stop responding. This utility monitors all running OS processes in real time, displays their PIDs, PPIDs, CPU %, and memory usage, highlights resource-hog anomalies, and allows an authenticated administrator (`labadmin`) to safely terminate selected processes with an audit trail.
