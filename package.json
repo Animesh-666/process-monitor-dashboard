@@ -1,0 +1,29 @@
+{
+  "name": "process-monitor-dashboard",
+  "version": "1.0.0",
+  "description": "Process Monitoring and Management Dashboard — OS Mini Project (Group 4, 3D+IT)",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "telemetry": "node telemetry_test.js",
+    "hog": "node stress_test.js"
+  },
+  "keywords": [
+    "operating-systems",
+    "process-monitor",
+    "task-manager",
+    "nodejs",
+    "express",
+    "systeminformation"
+  ],
+  "author": "Group 4 (3D+IT) - Supratim Maiti, Bapinmoy Ghosh, Rochit Mukherjee, Animesh Mondal, Ritika Samanta",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.21.2",
+    "systeminformation": "^5.33.0"
+  },
+  "optionalDependencies": {
+    "firebase-admin": "^14.5.1"
+  }
+}

@@ -1,0 +1,12 @@
+# Dependencies
+node_modules/
+
+# Secrets & local runtime state
+serviceAccountKey.json
+.env
+local_store.json
+
+# Logs & OS metadata
+*.log
+.DS_Store
+Thumbs.db

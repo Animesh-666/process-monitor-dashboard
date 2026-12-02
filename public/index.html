@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Process Monitoring &amp; Management Dashboard — Group 4</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <!-- Sticky Top Glass Command Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2.5L4.5 5.8v5.7c0 4.9 3.2 9.4 7.5 10.5 4.3-1.1 7.5-5.6 7.5-10.5V5.8L12 2.5z" />
+            <polyline points="7.5 12.2 10.2 12.2 11.6 9.2 13.4 14.8 14.8 12.2 16.8 12.2" />
+          </svg>
+        </div>
+        <div class="brand-copy">
+          <div class="brand-title-row">
+            <h1 class="app-title">Process Monitor &amp; Management</h1>
+            <span id="liveDot" class="live-dot" title="Live telemetry stream"></span>
+            <span id="osBadge" class="badge badge-os mono">OS: detecting...</span>
+          </div>
+          <p class="app-subtitle">OS Mini Project &bull; Group 4 (3D+IT) &bull; Obsidian Bento Observability Console</p>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <div id="pollSegmented" class="segmented-control mono" role="group" aria-label="Telemetry polling interval">
+          <button class="seg-btn active" data-interval="2000" type="button">2s</button>
+          <button class="seg-btn" data-interval="5000" type="button">5s</button>
+          <button class="seg-btn" data-interval="0" type="button">Pause</button>
+        </div>
+
+        <span id="storageBadge" class="badge badge-storage badge-warning mono">
+          <span class="status-dot"></span>
+          <span id="storageBadgeText">Local Fallback</span>
+        </span>
+
+        <span id="accessBadge" class="badge badge-guest">
+          <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="10" rx="2" />
+            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+          </svg>
+          <span id="accessBadgeText">Guest</span>
+        </span>
+
+        <button id="spawnHogBtn" class="btn btn-hog hidden" type="button" title="Fork a safe dummy CPU/RAM test process (Admin only)">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+          </svg>
+          <span>Spawn Test Hog</span>
+        </button>
+
+        <button id="authActionBtn" class="btn btn-primary" type="button">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+            <polyline points="10 17 15 12 10 7" />
+            <line x1="15" y1="12" x2="3" y2="12" />
+          </svg>
+          <span id="authActionText">Login</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <!-- Row 1: 4 Side-by-Side 3D Bento KPI Cards -->
+    <section class="kpi-grid" aria-label="System Resource Overview">
+      <article class="bento-card kpi-card">
+        <div class="kpi-top">
+          <div class="kpi-title-wrap">
+            <span class="kpi-icon kpi-icon-cpu" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="6" y="6" width="12" height="12" rx="2" />
+                <rect x="9.5" y="9.5" width="5" height="5" />
+                <path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" />
+              </svg>
+            </span>
+            <span class="kpi-label">CPU Load</span>
+          </div>
+          <span id="kpiCpuCores" class="kpi-meta mono">-- cores</span>
+        </div>
+        <div id="kpiCpuValue" class="kpi-value mono healthy">0.0%</div>
+        <div id="kpiCpuModel" class="kpi-subtext truncate">Detecting host CPU...</div>
+        <div class="progress-track">
+          <div id="kpiCpuBar" class="progress-fill healthy-grad" style="width: 0%"></div>
+        </div>
+      </article>
+
+      <article class="bento-card kpi-card">
+        <div class="kpi-top">
+          <div class="kpi-title-wrap">
+            <span class="kpi-icon kpi-icon-ram" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="6" width="18" height="10" rx="2" />
+                <path d="M7 16v3M12 16v3M17 16v3M7 10v2M11 10v2M15 10v2" />
+              </svg>
+            </span>
+            <span class="kpi-label">Memory Usage</span>
+          </div>
+          <span id="kpiMemPct" class="kpi-meta mono">0.0%</span>
+        </div>
+        <div id="kpiMemValue" class="kpi-value mono cyan">0.00 / 0.00 GB</div>
+        <div class="kpi-subtext">Physical Active RAM</div>
+        <div class="progress-track">
+          <div id="kpiMemBar" class="progress-fill cyan-grad" style="width: 0%"></div>
+        </div>
+      </article>
+
+      <article class="bento-card kpi-card">
+        <div class="kpi-top">
+          <div class="kpi-title-wrap">
+            <span class="kpi-icon kpi-icon-proc" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="12 3 2 8.5 12 14 22 8.5 12 3" />
+                <polyline points="2 13.5 12 19 22 13.5" />
+                <polyline points="2 18 12 23.5 22 18" />
+              </svg>
+            </span>
+            <span class="kpi-label">Active Processes</span>
+          </div>
+          <span id="kpiFlaggedBadge" class="badge badge-healthy mono">0 Flagged</span>
+        </div>
+        <div id="kpiProcCount" class="kpi-value mono">0</div>
+        <div class="kpi-subtext">PID 0 (System Idle) excluded</div>
+        <div class="progress-track">
+          <div id="kpiProcBar" class="progress-fill healthy-grad" style="width: 14%"></div>
+        </div>
+      </article>
+
+      <article class="bento-card kpi-card">
+        <div class="kpi-top">
+          <div class="kpi-title-wrap">
+            <span class="kpi-icon kpi-icon-health" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9" />
+                <polyline points="12 7 12 12 15.5 14" />
+              </svg>
+            </span>
+            <span class="kpi-label">Uptime &amp; Health</span>
+          </div>
+          <span id="kpiHealthBadge" class="badge badge-healthy">Healthy</span>
+        </div>
+        <div id="kpiUptime" class="kpi-value mono">00:00:00</div>
+        <div id="kpiHostInfo" class="kpi-subtext mono truncate">Host: -- | Server PID: --</div>
+        <div class="progress-track">
+          <div id="kpiHealthBar" class="progress-fill healthy-grad" style="width: 100%"></div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Row 2: Analytics Bento Split (1.5fr / 1fr) -->
+    <section class="telemetry-grid">
+      <article class="bento-card panel chart-panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Live CPU &amp; RAM Telemetry History</h2>
+            <p class="panel-subtitle">60-sample rolling window &bull; HTML5 &lt;canvas&gt; bezier stream</p>
+          </div>
+          <div class="chart-legend mono">
+            <span class="legend-pill legend-cpu">
+              <span class="swatch swatch-cpu"></span>
+              <span>CPU</span>
+              <strong id="legendCpuVal">0.0%</strong>
+            </span>
+            <span class="legend-pill legend-ram">
+              <span class="swatch swatch-ram"></span>
+              <span>RAM</span>
+              <strong id="legendRamVal">0.0%</strong>
+            </span>
+          </div>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="telemetryChart"></canvas>
+        </div>
+      </article>
+
+      <div class="side-stack">
+        <article class="bento-card panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Top 5 Consumers</h2>
+              <p class="panel-subtitle">Ranked by live CPU share</p>
+            </div>
+            <span class="badge badge-neutral mono">TOP 5</span>
+          </div>
+          <div id="topConsumersList" class="top-list">
+            <div class="empty-state-box">Waiting for OS telemetry...</div>
+          </div>
+        </article>
+
+        <article class="bento-card panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Anomaly Alert Feed</h2>
+              <p class="panel-subtitle">Deduplicated (60s cooldown per PID)</p>
+            </div>
+            <span id="alertCountBadge" class="badge badge-neutral mono">0</span>
+          </div>
+          <div id="alertFeedList" class="alert-feed">
+            <div class="empty-state-box">All processes within safe thresholds.</div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Row 3: Full-Width Running Process Table -->
+    <section class="bento-card panel table-panel">
+      <div class="panel-header table-toolbar">
+        <div>
+          <h2 class="panel-title">Running Process Table (PCB Snapshot)</h2>
+          <p class="panel-subtitle">Click any row to inspect Process Control Block metadata &amp; memory mappings</p>
+        </div>
+
+        <div class="toolbar-actions">
+          <div class="segmented-control" role="tablist" aria-label="Process filters">
+            <button class="filter-tab seg-btn active" data-filter="all" type="button">All</button>
+            <button class="filter-tab seg-btn" data-filter="high_cpu" type="button">High CPU</button>
+            <button class="filter-tab seg-btn" data-filter="high_ram" type="button">High RAM</button>
+            <button class="filter-tab seg-btn" data-filter="flagged" type="button">Flagged</button>
+          </div>
+
+          <div class="search-wrap">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <input
+              id="searchInput"
+              class="search-input mono"
+              type="search"
+              placeholder="Filter PID, name, or args..."
+              autocomplete="off"
+            />
+          </div>
+
+          <button id="exportProcCsvBtn" class="btn btn-outline" type="button">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            <span>Export CSV</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="table-scroll">
+        <table class="data-table" id="processTable">
+          <thead>
+            <tr>
+              <th data-sort="pid" class="sortable col-pid">PID</th>
+              <th data-sort="ppid" class="sortable col-ppid">PPID</th>
+              <th data-sort="name" class="sortable col-name">Process Name</th>
+              <th data-sort="state" class="sortable col-state">State</th>
+              <th data-sort="cpu" class="sortable sort-desc col-cpu">CPU %</th>
+              <th data-sort="memMB" class="sortable col-mem">Memory</th>
+              <th class="col-actions">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="processTableBody">
+            <tr>
+              <td colspan="7" class="empty-state-cell">Loading OS process table...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Row 4: Controls & Admin Audit Log (1fr / 1.6fr Bento Split) -->
+    <section class="bottom-grid">
+      <article class="bento-card panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Resource-Hog Threshold Controls</h2>
+            <p class="panel-subtitle">Dynamic anomaly boundaries synced to storage</p>
+          </div>
+          <span id="thresholdModeTag" class="badge badge-neutral">Read-Only</span>
+        </div>
+
+        <div class="threshold-controls">
+          <div class="slider-group">
+            <div class="slider-label-row">
+              <label for="cpuThresholdRange">CPU Alert Threshold</label>
+              <span id="cpuThresholdDisplay" class="value-pill mono">40%</span>
+            </div>
+            <input id="cpuThresholdRange" class="precision-slider" type="range" min="1" max="100" value="40" />
+            <div class="slider-ticks mono">
+              <span>1%</span>
+              <span>50%</span>
+              <span>100%</span>
+            </div>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-label-row">
+              <label for="memThresholdRange">Memory (RAM) Threshold</label>
+              <span id="memThresholdDisplay" class="value-pill mono">500 MB</span>
+            </div>
+            <input id="memThresholdRange" class="precision-slider" type="range" min="50" max="4096" step="10" value="500" />
+            <div class="slider-ticks mono">
+              <span>50 MB</span>
+              <span>2048 MB</span>
+              <span>4096 MB</span>
+            </div>
+          </div>
+
+          <div class="threshold-actions">
+            <button id="saveThresholdsBtn" class="btn btn-primary" type="button" disabled>
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+                <polyline points="17 21 17 13 7 13 7 21" />
+                <polyline points="7 3 7 8 15 8" />
+              </svg>
+              <span>Save Thresholds</span>
+            </button>
+            <span id="thresholdHint" class="hint-text">Log in as labadmin to edit &amp; persist thresholds.</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="bento-card panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Admin Termination Audit Log</h2>
+            <p class="panel-subtitle">Immutable trail of terminate, blocked &amp; failed attempts</p>
+          </div>
+          <button id="exportAuditCsvBtn" class="btn btn-outline hidden" type="button">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            <span>Export Audit CSV</span>
+          </button>
+        </div>
+
+        <div id="auditGuestPlaceholder" class="audit-empty-card">
+          <div class="empty-icon-circle" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="10" rx="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
+          </div>
+          <div class="empty-title">Admin Authorization Required</div>
+          <p class="empty-subtext">Log in as <code class="mono">labadmin</code> to inspect and export termination audit records.</p>
+          <button id="auditLoginPromptBtn" class="btn btn-primary" type="button">Admin Login</button>
+        </div>
+
+        <div id="auditTableWrap" class="table-scroll audit-scroll hidden">
+          <table class="data-table compact-table">
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Admin</th>
+                <th>PID</th>
+                <th>Process</th>
+                <th>Mode</th>
+                <th>Result</th>
+                <th>Detail</th>
+              </tr>
+            </thead>
+            <tbody id="auditTableBody"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <!-- Modal: Admin Login -->
+  <div id="loginModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle">
+    <div class="modal-card bento-card">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <span class="modal-icon modal-icon-green" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            </svg>
+          </span>
+          <h3 id="loginModalTitle">Admin Authentication</h3>
+        </div>
+        <button class="modal-close" data-close-modal="loginModal" type="button" aria-label="Close">&times;</button>
+      </div>
+      <form id="loginForm" class="modal-body">
+        <p class="modal-note">Authenticate as <code class="mono">labadmin</code> to unlock process termination, test-hog spawning, threshold persistence, and audit inspection.</p>
+        <div class="form-field">
+          <label for="loginUsername">Username</label>
+          <input id="loginUsername" class="input-well mono" type="text" value="labadmin" autocomplete="username" required />
+        </div>
+        <div class="form-field">
+          <label for="loginPassword">Password</label>
+          <input id="loginPassword" class="input-well mono" type="password" placeholder="Enter admin password" autocomplete="current-password" required />
+        </div>
+        <div id="loginError" class="form-error hidden"></div>
+        <div class="modal-footer">
+          <button class="btn btn-outline" data-close-modal="loginModal" type="button">Cancel</button>
+          <button id="loginSubmitBtn" class="btn btn-primary" type="submit">Authenticate</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Kill Confirmation -->
+  <div id="killModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="killModalTitle">
+    <div class="modal-card bento-card">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <span class="modal-icon modal-icon-red" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+              <line x1="12" y1="9" x2="12" y2="13" />
+              <line x1="12" y1="17" x2="12.01" y2="17" />
+            </svg>
+          </span>
+          <h3 id="killModalTitle">Confirm Process Termination</h3>
+        </div>
+        <button class="modal-close" data-close-modal="killModal" type="button" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="kill-target-box">
+          <div class="kill-target-row">
+            <span class="label">Target PID</span>
+            <strong id="killTargetPid" class="mono">--</strong>
+          </div>
+          <div class="kill-target-row">
+            <span class="label">Process Name</span>
+            <strong id="killTargetName" class="mono truncate">--</strong>
+          </div>
+        </div>
+
+        <p class="kill-warning">
+          Auto-refresh is paused while this confirmation dialog is open so table rows cannot shift underneath your cursor.
+        </p>
+
+        <div class="radio-group">
+          <label class="radio-option">
+            <input type="radio" name="killMode" value="graceful" checked />
+            <div>
+              <strong>Graceful Terminate</strong>
+              <div class="radio-desc">Requests clean shutdown (Windows <code>taskkill</code> / POSIX <code>SIGTERM</code> / IPC shutdown for Test Hog).</div>
+            </div>
+          </label>
+          <label class="radio-option radio-danger">
+            <input type="radio" name="killMode" value="force" />
+            <div>
+              <strong>Force Kill</strong>
+              <div class="radio-desc">Immediate kernel termination of process tree (Windows <code>taskkill /T /F</code> / POSIX <code>SIGKILL</code>).</div>
+            </div>
+          </label>
+        </div>
+
+        <div id="killError" class="form-error hidden"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" data-close-modal="killModal" type="button">Cancel</button>
+        <button id="confirmKillBtn" class="btn btn-danger" type="button">Execute Graceful Terminate</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: PCB Inspector -->
+  <div id="pcbModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pcbModalTitle">
+    <div class="modal-card bento-card modal-wide">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <span class="modal-icon modal-icon-cyan" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="4" width="16" height="16" rx="2" />
+              <line x1="9" y1="9" x2="15" y2="9" />
+              <line x1="9" y1="13" x2="15" y2="13" />
+              <line x1="9" y1="17" x2="12" y2="17" />
+            </svg>
+          </span>
+          <h3 id="pcbModalTitle">Process Control Block (PCB) Inspector</h3>
+        </div>
+        <button class="modal-close" data-close-modal="pcbModal" type="button" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="pcbDetailsGrid" class="pcb-grid"></div>
+        <div class="pcb-os-note">
+          <strong>OS Theory Mapping (PCB):</strong> An operating system kernel represents each process via a <em>Process Control Block</em> storing its unique identifiers (<code>PID</code>, <code>PPID</code>), scheduler state (<code>State</code>), CPU accounting (<code>CPU %</code>), memory-management allocations (physical <code>RSS</code> vs virtual address space <code>VSZ</code>), and program execution context (executable path &amp; CLI arguments).
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" data-close-modal="pcbModal" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
